@@ -1,0 +1,2 @@
+# Tested MCP SDK for the stdio and loopback HTTP entry points.
+mcp==2.3.0
