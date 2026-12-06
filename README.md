@@ -54,7 +54,7 @@ powershell.exe -NoProfile -File .\tests\test_tunnel_accounts.ps1
 powershell.exe -NoProfile -File .\tests\test_tunnel_peers.ps1
 ```
 
-GitHub Actions runs these checks on Windows on pushes and pull requests. It uses the same test fixtures and loopback services.
+GitHub Actions runs the Windows tests on pushes and pull requests with the same fixtures and loopback services. CI checks file tools and reconnects over stdio, and covers the Windows background job broker in the Python suite. The local stdio command above also checks job continuity across a reconnect.
 
 Repository collaborators can open pull requests. Visitors can use the Issues tab to report bugs or propose changes.
 

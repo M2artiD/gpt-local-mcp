@@ -47,5 +47,7 @@ jobs:
       - name: Check HTTP on loopback
         run: python scripts/verify_http_concurrency.py
 
-      - name: Check stdio with temporary fixtures
-        run: python scripts/verify_stdio_hardening.py
+      # Unit tests exercise the Windows job broker. Keep this check focused on
+      # file tools and reconnecting over stdio on the hosted runner.
+      - name: Check stdio file tools and reconnect
+        run: python scripts/verify_stdio_hardening.py --file-tools-only

@@ -50,7 +50,7 @@ powershell.exe -NoProfile -File .\tests\test_tunnel_accounts.ps1
 powershell.exe -NoProfile -File .\tests\test_tunnel_peers.ps1
 ```
 
-GitHub Actions 会在推送和 PR 时于 Windows 上运行这些检查。CI 使用相同的测试夹具和本地回环服务。
+GitHub Actions 会在推送和 PR 时于 Windows 上运行测试，使用相同的测试夹具和本地回环服务。CI 检查 stdio 文件工具和重连，Python 单测覆盖 Windows 后台作业启动。上面的本地 stdio 命令还会检查重连后的作业连续性。
 
 仓库协作者可以发起 PR。访客可以在 Issues 中报告问题或提出建议。
 
