@@ -50,6 +50,10 @@ powershell.exe -NoProfile -File .\tests\test_tunnel_accounts.ps1
 powershell.exe -NoProfile -File .\tests\test_tunnel_peers.ps1
 ```
 
+GitHub Actions 会在推送和 PR 时于 Windows 上运行这些检查。CI 使用相同的测试夹具和本地回环服务。
+
+仓库协作者可以发起 PR。访客可以在 Issues 中报告问题或提出建议。
+
 本项目 Python 依赖固定使用 MCP SDK 2.3.0。Windows 隧道另需用户安装兼容的 AgentDock、隧道客户端，并持有自己的隧道凭据。接入实际服务后的验证步骤见隧道文档。
 
 ## 许可

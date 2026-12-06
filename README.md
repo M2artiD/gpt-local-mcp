@@ -54,6 +54,10 @@ powershell.exe -NoProfile -File .\tests\test_tunnel_accounts.ps1
 powershell.exe -NoProfile -File .\tests\test_tunnel_peers.ps1
 ```
 
+GitHub Actions runs these checks on Windows on pushes and pull requests. It uses the same test fixtures and loopback services.
+
+Repository collaborators can open pull requests. Visitors can use the Issues tab to report bugs or propose changes.
+
 The project pins MCP SDK 2.3.0. Tunnel mode requires compatible AgentDock and tunnel client binaries and your own tunnel credentials. [Tunnel prerequisites](local_file_mcp/agentdock/README.md#prerequisites)
 
 ## License
