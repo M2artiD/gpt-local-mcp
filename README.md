@@ -54,7 +54,7 @@ powershell.exe -NoProfile -File .\tests\test_tunnel_accounts.ps1
 powershell.exe -NoProfile -File .\tests\test_tunnel_peers.ps1
 ```
 
-GitHub Actions runs the Windows tests on pushes and pull requests with the same fixtures and loopback services. CI checks file tools and reconnects over stdio, and covers the Windows background job broker in the Python suite. The local stdio command above also checks job continuity across a reconnect.
+GitHub Actions runs the Windows tests on pushes and pull requests with Python 3.10 and 3.13. CI starts the default `server.py` over stdio to verify tool discovery and workspace reads. It also checks file tools and reconnects with the expanded server, and covers the Windows background job broker in the Python suite. The local stdio command above also checks job continuity across a reconnect.
 
 Repository collaborators can open pull requests. Visitors can use the Issues tab to report bugs or propose changes.
 
