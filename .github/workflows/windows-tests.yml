@@ -38,14 +38,14 @@ jobs:
       - name: Run Python tests
         run: python -m unittest discover -s tests -v
 
-      - name: Check stdio with temporary fixtures
-        run: python scripts/verify_stdio_hardening.py
-
-      - name: Check HTTP on loopback
-        run: python scripts/verify_http_concurrency.py
-
       - name: Test tunnel account fixtures
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\tests\test_tunnel_accounts.ps1
 
       - name: Test peer recovery with a loopback mock
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\tests\test_tunnel_peers.ps1
+
+      - name: Check HTTP on loopback
+        run: python scripts/verify_http_concurrency.py
+
+      - name: Check stdio with temporary fixtures
+        run: python scripts/verify_stdio_hardening.py

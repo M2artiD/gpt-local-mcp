@@ -17,12 +17,15 @@ async def verify(base):
     (root/'hello.py').write_text('print("protocol hit")\n',encoding='utf-8')
     (root/'.env').write_text('TOKEN=fixture_only\n')
     params=StdioServerParameters(command=sys.executable,args=[str(bundle/'server_plus.py')],env=env,cwd=bundle)
-    timeout = 20.0 if SDK_MAJOR >= 2 else timedelta(seconds=20)
+    # The client must allow the Windows process broker to finish its own timeout
+    # and report a launch error before the protocol deadline expires.
+    timeout = 45.0 if SDK_MAJOR >= 2 else timedelta(seconds=45)
     diagnostics=io.StringIO();handler=logging.StreamHandler(diagnostics)
     logger=logging.getLogger('mcp.client.stdio');logger.addHandler(handler)
     command=f'"{sys.executable}" -c "import time; time.sleep(2); print(42)"'
+    stderr_path = base / 'stderr.log'
     try:
-        with open(base/'stderr.log','w',encoding='utf-8') as stderr:
+        with stderr_path.open('w', encoding='utf-8') as stderr:
             async with stdio_client(params,errlog=stderr) as (reader,writer):
                 async with ClientSession(reader,writer,read_timeout_seconds=timeout) as client:
                     await client.initialize();tools=await client.list_tools()
@@ -50,6 +53,12 @@ async def verify(base):
         return {'initialized_twice':True,'tool_count':len(tools.tools),'background_survived_stdio_restart':True,
             'completed_retry_reused':True,'grep_found_expected_file':True,'grep_secret_guard':True,
             'session_trace_verified':True,'parser_diagnostics':diagnostics.getvalue(),'exit_code':status['exit_code']}
+    except Exception:
+        if stderr_path.is_file():
+            with stderr_path.open('rb') as stderr:
+                stderr.seek(max(0, stderr_path.stat().st_size - 4000))
+                sys.stderr.write(stderr.read().decode('utf-8', errors='replace'))
+        raise
     finally:logger.removeHandler(handler)
 
 if __name__=='__main__':
