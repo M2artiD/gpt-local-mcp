@@ -1,43 +1,49 @@
 # Local File MCP
 
-在 Windows 上通过 MCP 客户端读写一个指定的工作区。默认入口通过标准输入输出（stdio）运行，支持目录浏览、文本搜索、创建、精确编辑、复制和移动。修改已有文件前会在工作区的 `.local-mcp-backups/` 内保留备份。
+[简体中文](README.zh-CN.md)
 
-## 安装并连接桌面客户端
+A workspace-scoped [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) filesystem server for Windows. Connect a desktop MCP client over stdio to browse, search, read, create, edit, copy, and move files in a dedicated workspace. The server backs up existing files before editing them.
 
-准备 Python 3.10 或更高版本，在仓库根目录打开 PowerShell，运行以下命令。如果执行策略阻止脚本，可以先审阅源码，再在当前窗口运行 `Set-ExecutionPolicy -Scope Process RemoteSigned`。
+## Install on Windows
+
+Use Python 3.10 or later. From the repository root, run the installer in PowerShell.
 
 ```powershell
 cd .\local_file_mcp
 .\install_windows.ps1
 ```
 
-如果机器上有多个 Python，可给安装脚本传入 `-PythonExe` 和选定的解释器路径。安装会创建项目内的 `.venv`、用户目录下的 `Documents\AI-Workspace`，并在当前目录生成两份 UTF-8 配置片段。安装路径会写入片段，移动项目后请重新生成。
+If your execution policy blocks the script, review its source and run `Set-ExecutionPolicy -Scope Process RemoteSigned` in the current PowerShell session. You can pass `-PythonExe` with an interpreter path if several versions of Python are installed.
 
-| 客户端 | 安装脚本生成的文件 | 配置方式 |
+The installer creates a project-local `.venv` and a workspace at `Documents\AI-Workspace` in your Windows user directory. It generates two UTF-8 configuration snippets with absolute paths. Rerun the installer if you move the repository.
+
+## Connect a desktop client
+
+| Client | Generated file | Where to add the entry |
 | --- | --- | --- |
-| Claude Desktop / Cursor | `mcp-config-for-claude-cursor.json` | 将其中的 `local_file_mcp` 条目并入客户端配置的 `mcpServers`。 |
-| VS Code | `mcp-config-for-vscode.json` | 将其中的 `local_file_mcp` 条目并入工作区 `.vscode/mcp.json` 的 `servers`。 |
+| Claude Desktop or Cursor | `mcp-config-for-claude-cursor.json` | Merge the `local_file_mcp` entry into your client's `mcpServers` configuration. |
+| VS Code | `mcp-config-for-vscode.json` | Merge the `local_file_mcp` entry into `servers` in your workspace's `.vscode/mcp.json`. |
 
-重新加载客户端，调用 `workspace_info` 核对工作区，再用 `create_file` 创建一个测试文本，用 `read_file` 读回。更换工作区时，在客户端实际使用的配置中将 `env.LOCAL_MCP_ROOT` 改为专用目录的绝对路径，重启该 MCP 连接。默认文件服务接收相对于工作区的路径。
+Reload the client. Call `workspace_info` to check the exposed directory, then try `create_file` and `read_file` with a test file. The default server uses paths relative to the workspace. To switch directories, set `env.LOCAL_MCP_ROOT` in the client's active configuration and restart the connection. Backups are stored in `.local-mcp-backups/` inside the workspace.
 
-## 扩展入口与权限
+## Optional features and permissions
 
-默认安装启动 `server.py`。需要多工作区、软删除、后台作业或 SSH 时，可在客户端配置的 `args` 中将入口改为同目录的 `server_plus.py`。同样可以通过 stdio 使用它。需要远程接入的 Windows 用户可另行配置 AgentDock 和隧道。[隧道配置与停用步骤](local_file_mcp/agentdock/README.md)
+The installer configures `server.py`. To use multiple roots, a trash directory, background jobs, or SSH, change the script in the client's `args` to `server_plus.py` in the same directory. Both entry points support stdio. Remote access is available through an optional AgentDock and Secure MCP Tunnel setup. [Tunnel setup and shutdown](local_file_mcp/agentdock/README.md)
 
-扩展入口的本地配置文件放在 `local_file_mcp/` 下。各项配置由运行服务的账户管理。
+Manage the expanded server's configuration in `local_file_mcp/` under the Windows account running the service.
 
-| 配置 | 用途 |
+| Setting | Behavior |
 | --- | --- |
-| `roots.txt` | 每行填写 `别名=目录绝对路径`。例如 `docs=D:\McpWorkspace`。未提供此文件时可使用客户端的 `LOCAL_MCP_ROOT`。 |
-| `access-policy.json` | 默认关闭本机命令与隧道管理。将 `local_commands` 显式设为 `restricted` 或 `unrestricted` 后，本机命令和后台作业才可执行。 |
-| `ssh-hosts.txt` | 每行填写一个允许访问的 SSH 别名。默认列表为空。使用已配置别名和非交互 SSH 身份。 |
-| `tunnel_management` | `access-policy.json` 中的布尔字段。设为 `true` 后，连接方可查询隧道账号、读取服务诊断和请求重启。 |
+| `roots.txt` | List one `alias=absolute path` per line, for example `docs=D:\McpWorkspace`. Without this file, the server can use `LOCAL_MCP_ROOT` from the client environment. |
+| `access-policy.json` | Local commands and tunnel management are disabled by default. To enable local commands and background jobs, set `local_commands` to `restricted` or `unrestricted`. |
+| `ssh-hosts.txt` | Add one permitted SSH alias per line. The default list is empty. Hosts need an SSH identity that can authenticate without an interactive prompt. |
+| `tunnel_management` | Set this boolean in `access-policy.json` to `true` to let clients view tunnel account status and diagnostics or request a restart. |
 
-扩展入口可以在确认后永久清空它自己的回收区。文件访问范围与命令权限独立。即使使用 `restricted`，命令仍在当前 Windows 账户下执行，该模式只额外过滤部分危险命令。启用 SSH 后，远程命令也具有对应远程账户的权限。需要隔离时，请使用权限受限的系统账户，并把要共享的文件放在专用目录里。工作区、备份、日志和个人配置已加入仓库根目录的忽略规则。
+Workspace limits apply to file tools. Local commands run with the Windows account's permissions. The `restricted` mode filters some commands. SSH uses the remote account's permissions. Use a dedicated workspace for the files you intend to share and an account with limited system permissions when you need isolation. The expanded server can permanently empty its own trash after explicit confirmation.
 
-## 本地验证
+## Run the local checks
 
-从 `local_file_mcp/` 运行以下命令。协议测试使用临时工作区和本地服务，账号测试使用合成数据。
+Run these commands from `local_file_mcp/`. The protocol checks use temporary workspaces and local services. The account tests use synthetic data.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -48,8 +54,8 @@ powershell.exe -NoProfile -File .\tests\test_tunnel_accounts.ps1
 powershell.exe -NoProfile -File .\tests\test_tunnel_peers.ps1
 ```
 
-本项目 Python 依赖固定使用 MCP SDK 2.3.0。Windows 隧道另需用户安装兼容的 AgentDock、隧道客户端，并持有自己的隧道凭据。接入实际服务后的验证步骤见隧道文档。
+The project pins MCP SDK 2.3.0. Tunnel mode requires compatible AgentDock and tunnel client binaries and your own tunnel credentials. [Tunnel prerequisites](local_file_mcp/agentdock/README.md#prerequisites)
 
-## 许可
+## License
 
-项目源码采用 MIT 许可。隧道客户端目录保留供应方的许可、声明与组件清单，相关二进制由使用者单独取得。[项目许可](LICENSE) · [第三方许可和声明](local_file_mcp/tools/tunnel-client/NOTICE)
+See the root LICENSE file for the project license. The tunnel client directory includes the vendor's license, notices, and component inventory. Obtain the associated binaries separately. [Project license](LICENSE) · [Third-party notices](local_file_mcp/tools/tunnel-client/NOTICE)
